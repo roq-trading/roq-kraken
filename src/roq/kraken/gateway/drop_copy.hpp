@@ -49,17 +49,17 @@ struct DropCopy final : public Base<DropCopy>, public server::OrderActionStream,
 
   void operator()(Trace<server::oms::Batch> const &) override;
 
-  void operator()(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id) override;
+  void operator()(Trace<server::oms::Create> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id) override;
 
   void operator()(
-      Trace<ModifyOrder> const &,
+      Trace<server::oms::Modify> const &,
       server::oms::Order const &,
       server::oms::RefData const &,
       std::string_view const &request_id,
       std::string_view const &previous_request_id) override;
 
   void operator()(
-      Trace<CancelOrder> const &,
+      Trace<server::oms::Cancel> const &,
       server::oms::Order const &,
       server::oms::RefData const &,
       std::string_view const &request_id,

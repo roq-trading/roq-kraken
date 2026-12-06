@@ -155,13 +155,13 @@ void DropCopy::operator()(Trace<server::oms::Batch> const &) {
 }
 
 void DropCopy::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
+    Trace<server::oms::Create> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
   auto message = protocol::json::Encoder::add_order_json(encode_buffer_, event, order, ref_data, request_id, token_);
   (*connection_).send_text(message);
 }
 
 void DropCopy::operator()(
-    Trace<ModifyOrder> const &event,
+    Trace<server::oms::Modify> const &event,
     server::oms::Order const &order,
     server::oms::RefData const &ref_data,
     std::string_view const &request_id,
@@ -171,7 +171,7 @@ void DropCopy::operator()(
 }
 
 void DropCopy::operator()(
-    Trace<CancelOrder> const &event,
+    Trace<server::oms::Cancel> const &event,
     server::oms::Order const &order,
     server::oms::RefData const &ref_data,
     std::string_view const &request_id,

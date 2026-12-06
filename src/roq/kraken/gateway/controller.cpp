@@ -133,12 +133,12 @@ uint16_t Controller::operator()(Trace<server::oms::Batch> const &event) {
 }
 
 uint16_t Controller::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
+    Trace<server::oms::Create> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
   return dispatch_order_action(event, order, ref_data, request_id);
 }
 
 uint16_t Controller::operator()(
-    Trace<ModifyOrder> const &event,
+    Trace<server::oms::Modify> const &event,
     server::oms::Order const &order,
     server::oms::RefData const &ref_data,
     std::string_view const &request_id,
@@ -147,7 +147,7 @@ uint16_t Controller::operator()(
 }
 
 uint16_t Controller::operator()(
-    Trace<CancelOrder> const &event,
+    Trace<server::oms::Cancel> const &event,
     server::oms::Order const &order,
     server::oms::RefData const &ref_data,
     std::string_view const &request_id,
