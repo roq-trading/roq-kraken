@@ -154,34 +154,23 @@ void DropCopy::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
-void DropCopy::operator()(
-    Trace<server::oms::Create> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
-  auto message = protocol::json::Encoder::add_order_json(encode_buffer_, event, order, ref_data, request_id, token_);
+void DropCopy::operator()(Trace<server::oms::Create> const &event) {
+  auto message = protocol::json::Encoder::add_order_json(encode_buffer_, event, token_);
   (*connection_).send_text(message);
 }
 
-void DropCopy::operator()(
-    Trace<server::oms::Modify> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  auto message = protocol::json::Encoder::amend_order_json(encode_buffer_, event, order, ref_data, request_id, previous_request_id, token_);
+void DropCopy::operator()(Trace<server::oms::Modify> const &event) {
+  auto message = protocol::json::Encoder::amend_order_json(encode_buffer_, event, token_);
   (*connection_).send_text(message);
 }
 
-void DropCopy::operator()(
-    Trace<server::oms::Cancel> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  auto message = protocol::json::Encoder::cancel_order_json(encode_buffer_, event, order, ref_data, request_id, previous_request_id, token_);
+void DropCopy::operator()(Trace<server::oms::Cancel> const &event) {
+  auto message = protocol::json::Encoder::cancel_order_json(encode_buffer_, event, token_);
   (*connection_).send_text(message);
 }
 
-void DropCopy::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
-  auto message = protocol::json::Encoder::cancel_all_json(encode_buffer_, event, request_id, token_);
+void DropCopy::operator()(Trace<server::oms::CancelAll> const &event) {
+  auto message = protocol::json::Encoder::cancel_all_json(encode_buffer_, event, token_);
   (*connection_).send_text(message);
 }
 

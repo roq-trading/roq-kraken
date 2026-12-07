@@ -49,7 +49,7 @@ struct Parser final {
 
     virtual void operator()(Trace<AddOrder> const &) = 0;
     virtual void operator()(Trace<AmendOrder> const &) = 0;
-    virtual void operator()(Trace<server::oms::Cancel> const &) = 0;
+    virtual void operator()(Trace<CancelOrder> const &) = 0;
     virtual void operator()(Trace<CancelAll> const &) = 0;
   };
 

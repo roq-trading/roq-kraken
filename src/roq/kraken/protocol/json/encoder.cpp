@@ -32,8 +32,7 @@ uint64_t pack_req_id(uint8_t user_id, uint64_t order_id) {
 
 // add-order
 
-std::string_view Encoder::add_order_url(
-    std::string &buffer, CreateOrder const &, server::oms::Order const &, server::oms::RefData const &, [[maybe_unused]] std::string_view const &request_id) {
+std::string_view Encoder::add_order_url(std::string &buffer, Trace<server::oms::Create> const &) {
   buffer.clear();
   /*
   auto side = map(create_order.side).template get<Side>();
@@ -94,13 +93,7 @@ std::string_view Encoder::add_order_url(
 
 // amend-order
 
-std::string_view Encoder::amend_order_url(
-    std::string &buffer,
-    roq::ModifyOrder const &,
-    server::oms::Order const &,
-    server::oms::RefData const &,
-    [[maybe_unused]] std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id) {
+std::string_view Encoder::amend_order_url(std::string &buffer, Trace<server::oms::Modify> const &) {
   buffer.clear();
   /*
   auto side = map(order.side).template get<Side>();
@@ -170,13 +163,9 @@ std::string_view Encoder::amend_order_url(
 
 // cancel-order
 
-std::string_view Encoder::cancel_order_url(
-    std::string &buffer,
-    roq::CancelOrder const &,
-    server::oms::Order const &order,
-    server::oms::RefData const &,
-    [[maybe_unused]] std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id) {
+std::string_view Encoder::cancel_order_url(std::string &buffer, Trace<server::oms::Cancel> const &event) {
+  auto &[trace_info, cancel] = event;
+  auto &[order, ref_data, cancel_order, request_id, previous_request_id] = cancel;
   buffer.clear();
   fmt::format_to(std::back_inserter(buffer), R"(symbol={}&)"sv, order.symbol);
   if (!std::empty(order.external_order_id)) {
@@ -191,13 +180,9 @@ std::string_view Encoder::cancel_order_url(
 
 // add-order
 
-std::string_view Encoder::add_order_json(
-    std::string &buffer,
-    CreateOrder const &create_order,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &token) {
+std::string_view Encoder::add_order_json(std::string &buffer, Trace<server::oms::Create> const &event, std::string_view const &token) {
+  auto &[trace_info, create] = event;
+  auto &[order, ref_data, create_order, request_id] = create;
   buffer.clear();
   auto side = map(create_order.side).template get<Side>();
   auto order_type = map(create_order.order_type).template get<OrderType>();
@@ -238,14 +223,9 @@ std::string_view Encoder::add_order_json(
 
 // amend-order
 
-std::string_view Encoder::amend_order_json(
-    std::string &buffer,
-    roq::ModifyOrder const &modify_order,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    [[maybe_unused]] std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id,
-    std::string_view const &token) {
+std::string_view Encoder::amend_order_json(std::string &buffer, Trace<server::oms::Modify> const &event, std::string_view const &token) {
+  auto &[trace_info, modify] = event;
+  auto &[order, ref_data, modify_order, request_id, previous_request_id] = modify;
   buffer.clear();
   fmt::format_to(
       std::back_inserter(buffer),
@@ -275,14 +255,9 @@ std::string_view Encoder::amend_order_json(
 
 // cancel-order
 
-std::string_view Encoder::cancel_order_json(
-    std::string &buffer,
-    roq::CancelOrder const &,
-    server::oms::Order const &order,
-    server::oms::RefData const &,
-    [[maybe_unused]] std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id,
-    std::string_view const &token) {
+std::string_view Encoder::cancel_order_json(std::string &buffer, Trace<server::oms::Cancel> const &event, std::string_view const &token) {
+  auto &[trace_info, cancel] = event;
+  auto &[order, ref_data, cancel_order, request_id, previous_request_id] = cancel;
   buffer.clear();
   fmt::format_to(
       std::back_inserter(buffer),
@@ -309,8 +284,9 @@ std::string_view Encoder::cancel_order_json(
 
 // cancel-all
 
-std::string_view Encoder::cancel_all_json(
-    std::string &buffer, roq::CancelAllOrders const &, [[maybe_unused]] std::string_view const &request_id, std::string_view const &token) {
+std::string_view Encoder::cancel_all_json(std::string &buffer, Trace<server::oms::CancelAll> const &event, std::string_view const &token) {
+  auto &[trace_info, cancel_all] = event;
+  auto &[cancel_all_orders, request_id] = cancel_all;
   buffer.clear();
   fmt::format_to(
       std::back_inserter(buffer),

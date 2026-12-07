@@ -12,8 +12,11 @@
 #include "roq/create_order.hpp"
 #include "roq/modify_order.hpp"
 
+#include "roq/server/oms/cancel.hpp"
+#include "roq/server/oms/cancel_all.hpp"
+#include "roq/server/oms/create.hpp"
+#include "roq/server/oms/modify.hpp"
 #include "roq/server/oms/order.hpp"
-#include "roq/server/oms/ref_data.hpp"
 
 namespace roq {
 namespace kraken {
@@ -25,66 +28,33 @@ struct Encoder final {
 
   // order-place
 
-  static std::string_view add_order_url(
-      std::string &buffer, CreateOrder const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id);
+  static std::string_view add_order_url(std::string &buffer, Trace<server::oms::Create> const &);
 
   // amend-order
 
-  static std::string_view amend_order_url(
-      std::string &buffer,
-      roq::ModifyOrder const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  static std::string_view amend_order_url(std::string &buffer, Trace<server::oms::Modify> const &);
 
   // cancel-order
 
-  static std::string_view cancel_order_url(
-      std::string &buffer,
-      roq::CancelOrder const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  static std::string_view cancel_order_url(std::string &buffer, Trace<server::oms::Cancel> const &);
 
   // JSON
 
   // add-order
 
-  static std::string_view add_order_json(
-      std::string &buffer,
-      CreateOrder const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &token);
+  static std::string_view add_order_json(std::string &buffer, Trace<server::oms::Create> const &, std::string_view const &token);
 
   // amend-order
 
-  static std::string_view amend_order_json(
-      std::string &buffer,
-      roq::ModifyOrder const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id,
-      std::string_view const &token);
+  static std::string_view amend_order_json(std::string &buffer, Trace<server::oms::Modify> const &, std::string_view const &token);
 
   // cancel-order
 
-  static std::string_view cancel_order_json(
-      std::string &buffer,
-      roq::CancelOrder const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id,
-      std::string_view const &token);
+  static std::string_view cancel_order_json(std::string &buffer, Trace<server::oms::Cancel> const &, std::string_view const &token);
 
   // cancel-all
 
-  static std::string_view cancel_all_json(std::string &buffer, roq::CancelAllOrders const &, std::string_view const &request_id, std::string_view const &token);
+  static std::string_view cancel_all_json(std::string &buffer, Trace<server::oms::CancelAll> const &, std::string_view const &token);
 
   // helpers
 
