@@ -86,31 +86,31 @@ struct OrderEntry final : public Base<OrderEntry>, public server::OrderActionStr
 
   // token
 
-  void get_token();
+  void get_token(TraceInfo const &);
   void get_token_ack(Trace<web::rest::Response> const &, uint32_t sequence);
   void operator()(Trace<protocol::json::TokenAck> const &);
 
   // balance
 
-  void get_balance();
+  void get_balance(TraceInfo const &);
   void get_balance_ack(Trace<web::rest::Response> const &, uint32_t sequence);
   void operator()(Trace<protocol::json::BalanceAck> const &);
 
   // trade-balance
 
-  void get_trade_balance();
+  void get_trade_balance(TraceInfo const &);
   void get_trade_balance_ack(Trace<web::rest::Response> const &, uint32_t sequence);
   void operator()(Trace<protocol::json::TradeBalanceAck> const &);
 
   // open-positions
 
-  void get_open_positions();
+  void get_open_positions(TraceInfo const &);
   void get_open_positions_ack(Trace<web::rest::Response> const &, uint32_t sequence);
   void operator()(Trace<protocol::json::OpenPositionsAck> const &);
 
   // open-orders
 
-  void get_open_orders();
+  void get_open_orders(TraceInfo const &);
   void get_open_orders_ack(Trace<web::rest::Response> const &, uint32_t sequence);
   void operator()(Trace<protocol::json::OpenOrdersAck> const &);
 

@@ -42,16 +42,15 @@ Crypto::Crypto(std::string_view const &key, std::string_view const &secret, std:
     : key_{key}, passphrase_{passphrase}, mac_{create_hmac<decltype(mac_)>(secret)} {
 }
 
-std::string Crypto::create_body() {
-  auto now = std::chrono::duration_cast<decltype(nonce_)>(clock::get_realtime());
-  auto diff = now - nonce_;
+std::string Crypto::create_body(std::chrono::milliseconds now_utc) {
+  auto diff = now_utc - nonce_;
   if (diff < THRESHOLD) [[unlikely]] {
     log::fatal("Probably something wrong... diff={})"sv, diff);
   }
   if (diff.count() < 0) {  // XXX shouldn't this be <= ?
     ++nonce_;
   } else {
-    nonce_ = now;
+    nonce_ = now_utc;
   }
   if (std::empty(passphrase_)) {
     return fmt::format(R"(nonce={})"sv, nonce_.count());

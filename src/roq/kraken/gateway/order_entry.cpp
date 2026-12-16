@@ -4,6 +4,8 @@
 
 #include "roq/mask.hpp"
 
+#include "roq/utils/safe_cast.hpp"
+
 #include "roq/utils/metrics/factory.hpp"
 
 #include "roq/utils/charconv/from_chars.hpp"
@@ -223,23 +225,23 @@ int32_t OrderEntry::download(Trace<State> const &event) {
       assert(false);
       break;
     case TOKEN:
-      get_token();
+      get_token(trace_info);
       return 1;
     case BALANCE:
       publish(trace_info, ConnectionStatus::DOWNLOADING, state);
-      get_balance();
+      get_balance(trace_info);
       return 1;
     case TRADE_BALANCE:
       publish(trace_info, ConnectionStatus::DOWNLOADING, state);
-      get_trade_balance();
+      get_trade_balance(trace_info);
       return 1;
     case OPEN_POSITIONS:
       publish(trace_info, ConnectionStatus::DOWNLOADING, state);
-      get_open_positions();
+      get_open_positions(trace_info);
       return 1;
     case OPEN_ORDERS:
       publish(trace_info, ConnectionStatus::DOWNLOADING, state);
-      get_open_orders();
+      get_open_orders(trace_info);
       return 1;
     case DONE:
       publish(trace_info, ConnectionStatus::READY);
@@ -251,11 +253,11 @@ int32_t OrderEntry::download(Trace<State> const &event) {
 
 // token
 
-void OrderEntry::get_token() {
+void OrderEntry::get_token(TraceInfo const &trace_info) {
   profile_.get_web_sockets_token([&]() {
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.get_web_sockets_token;
-    auto body = account_.create_body();
+    auto body = account_.create_body(utils::safe_cast(trace_info.origin_create_time_utc));
     auto headers = account_.create_headers(method, path, body);
     auto request = web::rest::Request{
         .method = method,
@@ -310,11 +312,11 @@ void OrderEntry::operator()(Trace<protocol::json::TokenAck> const &event) {
 
 // balance
 
-void OrderEntry::get_balance() {
+void OrderEntry::get_balance(TraceInfo const &trace_info) {
   profile_.balance([&]() {
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.balance;
-    auto body = account_.create_body();
+    auto body = account_.create_body(utils::safe_cast(trace_info.origin_create_time_utc));
     auto headers = account_.create_headers(method, path, body);
     auto request = web::rest::Request{
         .method = method,
@@ -380,11 +382,11 @@ void OrderEntry::operator()(Trace<protocol::json::BalanceAck> const &event) {
 
 // trade-balance
 
-void OrderEntry::get_trade_balance() {
+void OrderEntry::get_trade_balance(TraceInfo const &trace_info) {
   profile_.trade_balance([&]() {
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.trade_balance;
-    auto body = account_.create_body();
+    auto body = account_.create_body(utils::safe_cast(trace_info.origin_create_time_utc));
     auto headers = account_.create_headers(method, path, body);
     auto request = web::rest::Request{
         .method = method,
@@ -432,11 +434,11 @@ void OrderEntry::operator()(Trace<protocol::json::TradeBalanceAck> const &event)
 
 // open-positions
 
-void OrderEntry::get_open_positions() {
+void OrderEntry::get_open_positions(TraceInfo const &trace_info) {
   profile_.open_positions([&]() {
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.open_positions;
-    auto body = account_.create_body();
+    auto body = account_.create_body(utils::safe_cast(trace_info.origin_create_time_utc));
     auto headers = account_.create_headers(method, path, body);
     auto request = web::rest::Request{
         .method = method,
@@ -483,11 +485,11 @@ void OrderEntry::operator()(Trace<protocol::json::OpenPositionsAck> const &event
 
 // open-orders
 
-void OrderEntry::get_open_orders() {
+void OrderEntry::get_open_orders(TraceInfo const &trace_info) {
   profile_.open_orders([&]() {
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.open_orders;
-    auto body = account_.create_body();
+    auto body = account_.create_body(utils::safe_cast(trace_info.origin_create_time_utc));
     auto headers = account_.create_headers(method, path, body);
     auto request = web::rest::Request{
         .method = method,

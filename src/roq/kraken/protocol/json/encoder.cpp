@@ -284,9 +284,7 @@ std::string_view Encoder::cancel_order_json(std::string &buffer, Trace<server::o
 
 // cancel-all
 
-std::string_view Encoder::cancel_all_json(std::string &buffer, Trace<server::oms::CancelAll> const &event, std::string_view const &token) {
-  auto &[trace_info, cancel_all] = event;
-  auto &[cancel_all_orders, request_id] = cancel_all;
+std::string_view Encoder::cancel_all_json(std::string &buffer, Trace<server::oms::CancelAll> const &, std::string_view const &token) {
   buffer.clear();
   fmt::format_to(
       std::back_inserter(buffer),
